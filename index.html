@@ -32,7 +32,7 @@
 </section>
 <section class="panel">
 <h2>Measure the phase difference</h2>
-<p class="instructions">What is the phase angle between the red and blue signals? Enter the angle in degrees, then identify which signal is leading. The angle is accepted within ±5% (with a minimum tolerance of 2°).</p>
+<p class="instructions">What is the phase angle between the red and blue signals? Enter the angle in degrees, then identify which signal is leading. The angle is accepted if it is within 5° of the correct answer. If your answer is close but not exact, you will receive credit and be shown the precise angle.</p>
 <form id="phaseForm" novalidate>
 <div class="phase-answer"><label for="phaseAngleInput"><strong>Phase angle</strong></label><input id="phaseAngleInput" type="number" min="0" max="180" step="any" placeholder="Degrees"></div>
 <div class="phase-answer"><label for="phaseLeadInput"><strong>Which signal is leading?</strong></label><select id="phaseLeadInput"><option value="">Select signal</option><option value="red">Red (CH1)</option><option value="blue">Blue (CH2)</option></select></div>
@@ -133,10 +133,15 @@ phaseFinished=true;$("phaseFinishTime").textContent=new Date().toLocaleString();
 function phaseSubmit(e){
 e.preventDefault();if(phaseFinished||phaseLocked)return;
 phaseAttempts++;var raw=$("phaseAngleInput").value,angle=Number(raw),lead=$("phaseLeadInput").value;
-var angleOK=raw.trim()!==""&&Number.isFinite(angle)&&Math.abs(angle-phaseState.angle)<=Math.max(2,phaseState.angle*.05);
+var angleOK=raw.trim()!==""&&Number.isFinite(angle)&&Math.abs(angle-phaseState.angle)<=5;
 var leadOK=lead===phaseState.lead;phaseUpdateStats();
 if(angleOK&&leadOK){
-phaseStreak++;phaseLocked=true;phaseUpdateStats();$("phaseFeedback").className="feedback success";$("phaseFeedback").textContent="Correct! The phase angle is "+phaseState.angle+"° and the "+phaseState.lead+" signal is leading. This problem counts as first-try perfect.";
+phaseStreak++;phaseLocked=true;phaseUpdateStats();$("phaseFeedback").className="feedback success";
+if(angle===phaseState.angle){
+$("phaseFeedback").textContent="Exactly right! The phase angle is "+phaseState.angle+"° and the "+phaseState.lead+" signal is leading. This problem counts as first-try perfect.";
+}else{
+$("phaseFeedback").textContent="Correct! Your answer is within 5°. The more precise phase angle is "+phaseState.angle+"°. The "+phaseState.lead+" signal is leading. This problem counts as first-try perfect.";
+}
 }else{
 phaseLocked=true;$("phaseFeedback").className="feedback error";
 var correctLead=phaseState.lead==="red"?"Red (CH1)":"Blue (CH2)";
